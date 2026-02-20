@@ -1,0 +1,66 @@
+\documentclass[12pt, a4paper]{book}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+
+% Meta
+\title{ {{ title }} }
+\author{ {{ nama_penulis }} }
+\date{}
+
+\begin{document}
+
+\maketitle
+
+{% if prakata %}
+\chapter*{Prakata}
+\addcontentsline{toc}{chapter}{Prakata}
+{{ prakata }}
+{% endif %}
+
+% Auto-generates TOC, making the manual 'daftar_isi' array unnecessary
+\tableofcontents
+
+{% for bab in contents %}
+\chapter{ {{ bab.judul_bab }} }
+
+{% for sub in bab.subbab %}
+\section{ {{ sub.judul_subbab }} }
+{{ sub.narasi }}
+{% endfor %}
+
+{% if bab.rangkuman %}
+\section*{Rangkuman}
+\addcontentsline{toc}{section}{Rangkuman}
+{{ bab.rangkuman }}
+{% endif %}
+
+{% if bab.uji_pemahaman %}
+\section*{Uji Pemahaman}
+\addcontentsline{toc}{section}{Uji Pemahaman}
+\textbf{Jenis Ujian:} {{ bab.uji_pemahaman.jenis | capitalize }}
+
+\begin{enumerate}
+{% for soal in bab.uji_pemahaman.soal %}
+    \item {{ soal }}
+{% endfor %}
+\end{enumerate}
+{% endif %}
+
+{% if bab.sumber %}
+\section*{Sumber Referensi}
+\addcontentsline{toc}{section}{Sumber Referensi}
+\begin{itemize}
+{% for referensi in bab.sumber %}
+    \item {{ referensi }}
+{% endfor %}
+\end{itemize}
+{% endif %}
+
+{% endfor %}
+
+\end{document}
