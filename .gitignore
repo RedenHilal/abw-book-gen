@@ -2,4 +2,6 @@
 *.toc
 *.log
 *.pdf
+*.out
+*.tex
 script2.py
