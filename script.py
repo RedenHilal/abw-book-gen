@@ -1,47 +1,14 @@
 import json
 import re
-import jinja2
 import os
 from google import genai
 import time
 from functools import wraps
 from google.genai import types
 
-API_KEY = os.getenv("BOOK_API") 
+model_used = "gemini-3-flash-preview"
+content_file = "content.json"
 client = genai.Client()
-
-int_data = {
-            "title": "Antara Monolit dan Mesh: Sebuah Evolusi Digital",
-            "nama_penulis": "Yuera Ellen",
-            "prakata": "",
-            "contents": []
-        }
-
-def escape_latex(text):
-    """
-    Sanitizes AI-generated text to prevent LaTeX compilation errors.
-    Escapes special characters: & % $ # _ { } ~ ^ \
-    """
-    if not isinstance(text, str):
-        return text
-    
-    # Dictionary of escapes
-    escapes = {
-        '\\': r'\textbackslash{}',
-        '{': r'\{',
-        '}': r'\}',
-        '\\^': r'\^{}',
-        '~': r'\~{}',
-        '#': r'\#',
-        '$': r'\$',
-        '%': r'\%',
-        '&': r'\&',
-        '_': r'\_'
-    }
-    
-    # Apply escapes
-    regex = re.compile('|'.join(re.escape(str(key)) for key in escapes.keys()))
-    return regex.sub(lambda match: escapes[match.group(0)], text)
 
 def extract_clean_json(raw_text):
     """
@@ -78,54 +45,13 @@ def retry_api_call(max_retries=5, base_delay=2):
                         raise e
 
                     sleep_time = base_delay * (2 ** (retries - 1))
-                    print(f"\n⚠️ Error in {func.__name__}: {e}")
+                    print(f"\nError in {func.__name__}: {e}")
                     print(f"Retrying in {sleep_time} seconds (Attempt {retries}/{max_retries})...")
                     time.sleep(sleep_time)
 
         return wrapper
     return decorator
 
-@retry_api_call(max_retries=5, base_delay=2)
-def get_chapter_list(main_title):
-    system_prompt = """
-    You are an expert curriculum designer and book author. 
-    Your task is to generate a logical, comprehensive Table of Contents for a textbook.
-    
-    CRITICAL INSTRUCTION: You must respond ONLY with a raw, valid JSON array. 
-    Do not include markdown code blocks (like ```json), greetings, or explanations.
-    All content must be in Indonesian.
-    """
-    
-    user_prompt = f"""
-    Please generate the table of contents for a book titled: "{main_title}", put at least 15 chapters.
-    
-    The output MUST exactly match this JSON array schema:
-    [
-      {{
-        "judul_bab": "Name of the Chapter",
-        "subbab": [
-          {{
-            "judul_subbab": "Name of the Subchapter"
-          }}
-        ]
-      }}
-    ]
-    """
-    response = client.models.generate_content(
-        model="gemini-3-flash-preview",
-        contents=user_prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=system_prompt,
-            response_mime_type="application/json",
-            temperature=0.4
-        )
-    )
-
-    # Parse the text response into a Python list/dictionary
-    cleaned = extract_clean_json(response.text)
-    print(cleaned)
-    
-    return json.loads(cleaned)
     
 
 
@@ -198,10 +124,8 @@ def get_chapter_content(main_title, chapter_title, expected_subchapters):
     }}
     """
     
-    # I notice you switched to gemini-2.5-flash! This is a great choice for faster generation,
-    # just keep an eye on the reasoning quality for the essay questions compared to pro.
     response = client.models.generate_content(
-        model="gemini-3-flash-preview",
+        model=model_used,
         contents=user_prompt,
         config=types.GenerateContentConfig(
             system_instruction=system_prompt,
@@ -210,63 +134,80 @@ def get_chapter_content(main_title, chapter_title, expected_subchapters):
         )
     )
 
-    # Adding a small print statement here helps you monitor the payload size
-    cleaned = extract_clean_json(response.text)    
-    print(f"Generated payload for '{chapter_title}' ({len(cleaned)} characters)")
+    cleaned = extract_clean_json(response.text)
+    print(cleaned)
     return json.loads(cleaned)
 
-def render_ai_latex(json_data, template_path):
-    # 1. Initialize Jinja environment
-    # trim_blocks and lstrip_blocks keep the LaTeX code clean and prevent unwanted empty lines
-    env = jinja2.Environment(
-        loader=jinja2.FileSystemLoader('.'),
-        trim_blocks=True,
-        lstrip_blocks=True
+@retry_api_call(max_retries=5, base_delay=2)
+def get_chapter_list(content):
+    system_prompt = """
+    You are an expert curriculum designer and book author. 
+    Your task is to generate a logical, comprehensive Table of Contents for a textbook.
+    
+    CRITICAL INSTRUCTION: You must respond ONLY with a raw, valid JSON array. 
+    Do not include markdown code blocks (like ```json), greetings, or explanations.
+    All content must be in Indonesian.
+    """
+    
+    user_prompt = f"""
+    Please generate title for the table of contents for a book titled: "{content.get('title', 'Unknown')}", generate at least 15 titles, with existing title {json.dumps(content.get('daftar_isi', []))} in mind.
+    
+    The output MUST exactly match this JSON array schema:
+    [
+      {{
+        "judul_bab": "Name of the Chapter",
+        "subbab": [
+          {{
+            "judul_subbab": "Name of the Subchapter"
+          }}
+        ]
+      }}
+    ]
+    """
+    response = client.models.generate_content(
+        model=model_used,
+        contents=user_prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=system_prompt,
+            response_mime_type="application/json",
+            temperature=0.4
+        )
     )
-    
-    # 2. Register the LaTeX escaping filter
-    env.filters['escape_latex'] = escape_latex
-    
-    # 3. Load Template
-    template = env.get_template(template_path)
-    
-    # 4. Recursively apply the escape_latex function to the JSON payload
-    def sanitize_dict(d):
-        if isinstance(d, dict):
-            return {k: sanitize_dict(v) for k, v in d.items()}
-        elif isinstance(d, list):
-            return [sanitize_dict(v) for v in d]
-        elif isinstance(d, str):
-            return escape_latex(d)
-        else:
-            return d
 
-    sanitized_data = sanitize_dict(json_data)
+    cleaned = extract_clean_json(response.text)
+    print(cleaned)
     
-    # 5. Render
-    rendered_tex = template.render(sanitized_data)
+    chapter_list = json.loads(cleaned)
     
-    return rendered_tex
+    content['daftar_isi'].extend(chapter_list) 
+    
+    for chapter in chapter_list:
+        chapter_content = get_chapter_content(content['title'], chapter['judul_bab'], chapter['subbab'])
+        content['contents'].append(chapter_content)
 
-def iterate_contents(content_list):
-    for content in content_list:
-        content_result = get_chapter_content(int_data["title"],
-                                             content["judul_bab"],
-                                             content["subbab"]
-                                             )
-        print(content_result)
-        time.sleep(10);
-        int_data["contents"].append(content_result)
 
-# --- Example Usage ---
+def load_content():
+    try:
+        with open(content_file, 'r', encoding='utf-8') as file:
+            data = json.load(file)
+            
+            data.setdefault('daftar_isi', [])
+            data.setdefault('contents', [])
+            return data
+            
+    except FileNotFoundError:
+        print(f"File named {content_file} doesnt exist")
+        exit(-1)
+    except json.JSONDecodeError as e:
+        print(f"Json Decode Error {e}")
+        exit(-1)
+
+
 if __name__ == "__main__":
-    int_data["daftar_isi"] = get_chapter_list(int_data["title"])
-    iterate_contents(int_data["daftar_isi"])
+    content = load_content()
+    get_chapter_list(content)
+            
+    with open(content_file, 'w', encoding='utf-8') as file:
+        json.dump(content, file, indent=4, ensure_ascii=False)
         
-    tex_content = render_ai_latex(int_data, "template.tex")
-    
-    # Save the ready-to-compile LaTeX file
-    with open("output2.tex", "w", encoding="utf-8") as f:
-        f.write(tex_content)
-        
-    print("Successfully generated output2.tex!")
+    print(f"Successfully updated {content_file}!")

@@ -4,4 +4,5 @@
 *.pdf
 *.out
 *.tex
-script2.py
+!template.tex
+content.json
