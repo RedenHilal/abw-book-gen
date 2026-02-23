@@ -1,5 +1,14 @@
 # book content generator? idk
 
+## Set up
+
+1. clone the repo
+2. make virutal env and install deps
+```
+python -m venv .venv
+source .venv/bin/activate
+pip install jinja2 genai-client
+```
 
 ## How to use?
 
