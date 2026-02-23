@@ -3,7 +3,7 @@
 
 ## How to use?
 
-1. initialize your content by filling `title` in structure.json and copy it into content.json
+1. initialize content.json by copying the example and fill out the title
 2. export GEMINI_API_KEY
 3. run script.py
 
