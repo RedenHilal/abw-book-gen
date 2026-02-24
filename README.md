@@ -14,7 +14,9 @@ pip install jinja2 genai-client
 
 1. initialize content.json by copying the example and fill out the title
 2. export GEMINI_API_KEY
-3. run script.py
+3. run script.py to populate content.json
+5. mkdir output
+4. run script3.py to inject content into template
 
 - You can use script2.py to generate pdf file for current content.json to see how much pages the content has
 - If the pages is insufficient, you can run script.py again to append more content in content.json

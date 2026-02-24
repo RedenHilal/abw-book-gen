@@ -6,3 +6,6 @@
 *.tex
 !template.tex
 content.json
+input/*
+!input/template.docx
+output/*
