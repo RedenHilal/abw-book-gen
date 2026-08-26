@@ -46,24 +46,24 @@ comprehension questions placed after the summary.
 
 ```bash
 # Render both LaTeX and DOCX (defaults to output/<stem>.tex and output/<stem>.docx)
-python -m abw_book_gen content.json
+python -m src content.json
 
 # Render a single format
-python -m abw_book_gen content.json --format latex -o output/book.tex
-python -m abw_book_gen content.json --format docx  -o output/book.docx
+python -m src content.json --format latex -o output/book.tex
+python -m src content.json --format docx  -o output/book.docx
 
 # Render both into a specific directory
-python -m abw_book_gen content.json --format all -o build/
+python -m src content.json --format all -o build/
 
 # Use custom templates
-python -m abw_book_gen content.json --latex-template my_template.tex \
+python -m src content.json --latex-template my_template.tex \
                                     --docx-template  my_template.docx
 ```
 
 If `--output` is omitted, files are written to `output/<stem>.<ext>` where
 `<stem>` is the content filename (e.g. `content.json` → `output/content.tex`).
 
-### LaTeX → PDF
+### LaTeX → PDF (Experimental)
 
 The LaTeX output can be compiled to PDF to check the page count:
 
