@@ -1,0 +1,44 @@
+{
+  "title": "Judul Buku",
+  "nama_penulis": "Nama Penulis",
+  "prakata": "Tulis prakata buku di sini.",
+  "daftar_isi": [
+    {
+      "judul_bab": "Bab 1: Judul Bab",
+      "subbab": [
+        { "judul_subbab": "Judul Sub Bab" }
+      ]
+    }
+  ],
+  "contents": [
+    {
+      "judul_bab": "Bab 1: Judul Bab",
+      "subbab": [
+        {
+          "judul_subbab": "Judul Sub Bab",
+          "narasi": "Narasi penjelasan materi untuk sub bab ini, ditulis dalam paragraf-paragraf bahasa Indonesia yang baik dan benar."
+        }
+      ],
+      "rangkuman": "Rangkuman seluruh materi bab ini, ditaruh setelah penjelasan semua sub bab.",
+      "sumber": [
+        "Nama Penulis, Judul Buku, Tahun.",
+        "Tautan Website atau Artikel."
+      ],
+      "uji_pemahaman": {
+        "jenis": "essay",
+        "soal": [
+          "Soal 1",
+          "Soal 2",
+          "Soal 3",
+          "Soal 4",
+          "Soal 5",
+          "Soal 6",
+          "Soal 7",
+          "Soal 8",
+          "Soal 9",
+          "Soal 10"
+        ]
+      }
+    }
+  ]
+}

@@ -1,11 +1,19 @@
+# LaTeX build artifacts
 *.aux
 *.toc
 *.log
 *.pdf
 *.out
+
+# Generated LaTeX output (keep the template)
 *.tex
-!template.tex
+!templates/template.tex
+
+# User content and rendered output (not committed)
 content.json
-input/*
-!input/template.docx
-output/*
+output/
+
+# Python
+__pycache__/
+*.pyc
+.venv/

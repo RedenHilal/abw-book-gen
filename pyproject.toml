@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "abw-book-gen"
+version = "1.0.0"
+description = "Render a content.json book definition into LaTeX and DOCX."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "jinja2>=3.0",
+    "docxtpl>=0.16",
+]
+
+[project.scripts]
+abw-book-gen = "abw_book_gen.cli:main"
+
+[tool.setuptools]
+packages = ["abw_book_gen"]

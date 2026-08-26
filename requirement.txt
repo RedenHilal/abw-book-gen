@@ -1,7 +1,0 @@
-Standar isi buku per bab
-
-• Ada Sub Bab sesuai daftar isi beserta narasinya
-• Ada Rangkuman materi untuk per bab (bukan per sub bab), ditaruh
-setelah penjelasan semua materi sub bab
-• Ada Uji Pemahaman berupa soal essay minimal 10 untuk per bab
-(bukan per sub bab), ditaruh setelah rangkuman
