@@ -14,7 +14,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 from jinja2 import Environment, FileSystemLoader
 
 
