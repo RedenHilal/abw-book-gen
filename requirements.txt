@@ -1,2 +1,2 @@
 jinja2>=3.0
-docxtpl>=0.16
+docform>=1.1.0
